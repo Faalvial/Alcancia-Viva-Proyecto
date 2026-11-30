@@ -11,7 +11,7 @@ import { GroupManager } from '../components/GroupManager';
 import { AccountSettings } from '../components/AccountSettings';
 import { withTransition } from '../hooks/viewTransition';
 import type { PlantKind } from './plants';
-import { amountProblem, amountTooLarge, friendlyError, MAX_AMOUNT, safeStorage } from './errors';
+import { amountProblem, amountTooLarge, friendlyError, MAX_AMOUNT, plainAnswer, safeStorage } from './errors';
 import type { Snapshot, Profile, Preferences, Movement, Member, Request, Goal, Group } from './client';
 import { interpretLocally, learningKey, localDate, soles, weekExpenses } from './domain';
 import { ALL_SPACES, gardenSummary, goalsForScope, movementPreset } from './garden';
@@ -331,13 +331,19 @@ function Workspace({session}:{session:Session}) {
     if(!await confirm({title:`¿Quitar a ${member.name}?`,text:`Dejará de ver las metas de ${group.name}. Sus aportes se conservan y podrá volver a pedir ingreso con un código.`,confirm:'Quitar del grupo',danger:true}))return;
     await act(async()=>{await optimistic(()=>patchPeople(group.id,list=>list.filter(m=>m.user_id!==member.user_id)),()=>rpc('remove_member',{p_group:group.id,p_user:member.user_id}));setMessage(`${member.name} ya no está en el grupo.`,{tone:'info'});});
   }
+  /** Retira el grupo del estado local antes de llamar al servidor, para no pedir datos de un grupo al que ya no se pertenece. */
+  function dropGroup(id:string,archiveGoals:boolean){
+    setGroupId(ALL_SPACES);
+    setPeopleByGroup(all=>{const next={...all};delete next[id];return next;});
+    setData(s=>({...s,groups:s.groups.filter(g=>g.id!==id),goals:archiveGoals?s.goals.map(g=>g.group_id===id?{...g,archived:true}:g):s.goals.filter(g=>g.group_id!==id)}));
+  }
   async function leaveGroup(group:Group){
     if(!await confirm({title:`¿Salir de ${group.name}?`,text:'Dejarás de ver sus metas compartidas. Tus aportes se conservan y puedes volver con un código de invitación.',confirm:'Salir del grupo'}))return;
-    await act(async()=>{await rpc('leave_group',{p_group:group.id});setGroupId(ALL_SPACES);await refresh();setMessage(`Saliste de ${group.name}.`,{tone:'info'});});
+    await act(async()=>{await optimistic(()=>dropGroup(group.id,false),()=>rpc('leave_group',{p_group:group.id}));setMessage(`Saliste de ${group.name}.`,{tone:'info'});});
   }
   async function closeGroup(group:Group){
     if(!await confirm({title:`¿Cerrar ${group.name}?`,text:'El grupo desaparecerá para todas las personas y sus metas se archivarán. Los aportes siguen en el historial de cada quien. No se puede deshacer.',confirm:'Cerrar grupo',danger:true}))return;
-    await act(async()=>{await rpc('close_group',{p_group:group.id});setGroupId(ALL_SPACES);await refresh();setMessage(`Cerraste ${group.name}.`,{tone:'info'});});
+    await act(async()=>{await optimistic(()=>dropGroup(group.id,true),()=>rpc('close_group',{p_group:group.id}));setMessage(`Cerraste ${group.name}.`,{tone:'info'});});
   }
   function cancelRequest(request:Request){
     void act(async()=>{await optimistic(()=>mutate(s=>({...s,requests:s.requests.filter(x=>x.id!==request.id)})),()=>rpc('cancel_join_request',{p_request:request.id}));setMessage('Solicitud cancelada.',{tone:'info'});});
@@ -404,7 +410,7 @@ function Workspace({session}:{session:Session}) {
       const {data:reply,error}=await requireDatabase().functions.invoke('financial-assistant',{body:{action:'advice',question}});
       if(error)throw new Error('El asistente aún no está disponible. Tus registros no se han modificado.');
       if(reply.error)throw new Error(reply.error);
-      setChat(previous=>[...previous,{question,answer:reply.answer}]);setAssistantQuestion('');
+      setChat(previous=>[...previous,{question,answer:plainAnswer(reply.answer)}]);setAssistantQuestion('');
     });
   }
   if(!profileReady)return <LoadingScreen label="Cargando tu perfil…"/>;

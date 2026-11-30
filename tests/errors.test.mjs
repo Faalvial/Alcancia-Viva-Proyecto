@@ -21,3 +21,10 @@ test('valida montos', () => {
   assert.ok(amountProblem(Number.NaN));
   assert.equal(amountProblem(5_000_000), amountTooLarge);
 });
+
+test('las respuestas de la IA se muestran sin Markdown', async () => {
+  const { plainAnswer } = await import('../src/live/errors.ts');
+  assert.equal(plainAnswer('Gastaste S/ 14 en **Transporte**.'), 'Gastaste S/ 14 en Transporte.');
+  assert.equal(plainAnswer('## Consejo\n- Ahorra *un poco* cada semana\n- Usa `metas`'), 'Consejo\n• Ahorra un poco cada semana\n• Usa metas');
+  assert.equal(plainAnswer('Ahorra 2*3 soles'), 'Ahorra 2*3 soles');
+});

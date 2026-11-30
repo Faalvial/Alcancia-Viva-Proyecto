@@ -161,7 +161,8 @@ const check = async (name, fn) => { await fn(); console.log('✓', name); };
     await entry.focus();
     await page.keyboard.press('Enter');
     await sheet(page).waitFor();
-    assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Detener');
+    // El foco va al botón principal del micrófono; si el reconocimiento simulado ya terminó, dice «Hablar de nuevo».
+    assert.match(await page.evaluate(() => document.activeElement?.textContent), /^(Detener|Hablar de nuevo)$/);
     await say(page, 'gasté 8 soles en pasaje');
     await page.getByRole('group', { name: 'Confirmar el registro' }).waitFor();
     // Recorre los controles con Tab hasta «Sí, guardar» y confirma con Enter.
