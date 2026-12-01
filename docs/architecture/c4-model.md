@@ -71,6 +71,8 @@ C4Container
 | Datos y operaciones | Perfiles, grupos, membresías, invitaciones, solicitudes, metas y movimientos | PostgreSQL, RLS y funciones RPC |
 | Sincronización | Cambios autorizados para clientes conectados | Supabase Realtime sobre WebSocket |
 | Asistente | Autentica, obtiene contexto permitido, fija PEN y valida la moneda de la respuesta | Edge Function `financial-assistant` y Groq API |
+| Capa LLM | Interfaz `LlmProvider` (chat y transcripción); elige el proveedor con `LLM_PROVIDER`: Groq por defecto, OpenAI, OpenRouter, Ollama o cualquier API compatible con OpenAI | `supabase/functions/financial-assistant/llm.ts` |
+| Personalización emocional | Registra la emoción declarada (una por día) o la infiere de la semana; adapta el tono del jardín y envía el estado al asistente | `src/live/mood.ts`, `src/components/MoodCheckIn.tsx`, `profiles.preferences.moods` |
 
 El código de la PWA se ejecuta en el dispositivo. Netlify distribuye la compilación estática; las operaciones y los datos compartidos se resuelven en Supabase. La caché local ayuda a recuperar recursos y conservar registros pendientes, mientras las operaciones compartidas y la IA requieren internet.
 

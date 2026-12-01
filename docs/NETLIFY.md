@@ -4,9 +4,9 @@ El frontend se publica en Netlify. Supabase conserva las cuentas, permisos, meta
 
 ## Estado publicado — 11 de noviembre de 2026
 
-- Aplicación: <https://alcancia-viva-jardin.netlify.app>.
+- Aplicación: <https://alcancia-viva-pc04.netlify.app> (la anterior del equipo, alcancia-viva-jardin, quedó sin backend).
 - Código: <https://github.com/ingac98/Alcancia-Viva>.
-- Panel: <https://app.netlify.com/projects/alcancia-viva-jardin>.
+- Panel: <https://app.netlify.com/projects/alcancia-viva-pc04>.
 - Proyecto de Netlify: `2d6b257c-cdff-46f9-ba95-5852aab7a7d4`, equipo `ingac98`, plan Free.
 - Publicación: `6af412b8c96fa7632280437f`, estado `ready`, fuente `0766edc2c40425c044f6bfd79c47daa9d278efb1`.
 - Site URL de Supabase: el propietario confirmó el cambio a la dirección de Netlify. La integración usada no permite leer ni modificar ese ajuste.

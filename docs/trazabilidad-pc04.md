@@ -16,9 +16,30 @@ Estado de los requisitos que cubre el rediseño PC04 (rama `rediseno-pc04`). El 
 | **HU-17** | Deshacer un registro: ventana de 10 s en el aviso con barra que se vacía; después, desde Movimientos. | Implementado y verificado | [`Toast.tsx`](../src/components/Toast.tsx) (`UNDO_WINDOW_MS`), [`CollaborativeApp.tsx`](../src/live/CollaborativeApp.tsx) | `check-phase4.cjs` (deshacer en 10 s y caducidad), [EV-22](evidence/pc04/EV-22-celebracion-100.png) |
 | **NFR-04** | Accesibilidad WCAG 2.2 AA: ARIA, skip link, objetivos ≥ 44 px, alto contraste, texto 200 %, movimiento reducido y alternativa escrita a la voz. | Implementado y verificado | [`tokens.css`](../src/styles/tokens.css), [`components.css`](../src/components/components.css), [`live.css`](../src/live/live.css) | [Auditoría axe](evidence/pc04/README.md#auditoría-de-accesibilidad-nfr-04-wcag-22-aa): 0 violaciones en 72 combinaciones; Lighthouse Accessibility 100; [revisión de guías](evidence/pc04/guidelines-review.md) |
 | **NFR-11** | Diseño adaptable y coherente: tab bar, FAB y bottom sheet en móvil, rail en tablet, barra lateral en escritorio; identidad visual y modo oscuro. | Implementado y verificado | [`AppNav.tsx`](../src/components/AppNav.tsx), [`tokens.css`](../src/styles/tokens.css), [`useTheme.ts`](../src/hooks/useTheme.ts) | [`check-shell.cjs`](../scripts/evidence/check-shell.cjs), sin scroll horizontal en 5 anchos × 7 pantallas × 4 modos, [EV-17](evidence/pc04/EV-17-tab-bar-movil.png), [EV-23](evidence/pc04/EV-23-modo-oscuro.png), [EV-24](evidence/pc04/EV-24-tablet-768.png) |
-| **NFR-13** | Compatibilidad de la voz entre navegadores, con respaldo cuando no hay reconocimiento. | Implementado; falta acción `transcribe` en el servidor | [`recorder.ts`](../src/services/voice/recorder.ts), [docs/VOZ.md](VOZ.md) (matriz Chrome / Edge / Safari iOS / Firefox) | `check-voice.cjs` (sin SpeechRecognition), [`check-voice-recording.cjs`](../scripts/evidence/check-voice-recording.cjs) |
+| **NFR-13** | Compatibilidad de la voz entre navegadores, con respaldo cuando no hay reconocimiento. | Implementado y verificado (falta prueba en dispositivo) | [`recorder.ts`](../src/services/voice/recorder.ts), [`useDictation.ts`](../src/hooks/useDictation.ts), acción `transcribe` en [`index.ts`](../supabase/functions/financial-assistant/index.ts), [docs/VOZ.md](VOZ.md) | [`check-voice-fallback.cjs`](../scripts/evidence/check-voice-fallback.cjs) (iPhone y Firefox graban y transcriben) |
+| **NFR-10** | Tono sin juicios y robustez: errores traducidos al español, tope de montos, pantalla de rescate y recuperación ante fallas. | Implementado y verificado | [`errors.ts`](../src/live/errors.ts), [`ErrorBoundary.tsx`](../src/components/ErrorBoundary.tsx) | `tests/errors.test.mjs`, recorrido real contra Supabase (14 pasos) |
 
-## Pendientes fuera del código del cliente
+### Requerimientos comunes de la PC4
 
-1. Añadir la acción `transcribe` a `supabase/functions/financial-assistant` (bloque propuesto en [docs/VOZ.md](VOZ.md#pendiente-en-el-servidor-acción-transcribe)) y activar `VITE_VOICE_TRANSCRIBE=1`.
-2. Prueba manual con micrófono, lector de pantalla y vibración en dispositivos reales tras el despliegue (Chrome Android, Safari iOS, Firefox).
+| Requerimiento del PDF | Estado | Implementación | Evidencia |
+| --- | --- | --- | --- |
+| **Interfases de voz** | Implementado y verificado | Panel «Hablar», dictado, síntesis y transcripción en el servidor | `check-voice.cjs`, `check-voice-fallback.cjs`, [docs/VOZ.md](VOZ.md) |
+| **LLM con capa de abstracción** | Implementado y verificado | Interfaz `LlmProvider` en [`llm.ts`](../supabase/functions/financial-assistant/llm.ts): Groq por defecto; OpenAI, OpenRouter, Ollama o cualquier API compatible con `LLM_PROVIDER` | `tests/llm-provider.test.mjs` |
+| **PWA** | Implementado y verificado | [`manifest.json`](../public/manifest.json), [`sw.js`](../public/sw.js) | Lighthouse PWA 100 |
+| **Personalización continua** | Implementado y verificado | Perfil persistente: preferencias, especie por meta, categorías aprendidas y emociones declaradas o inferidas ([`mood.ts`](../src/live/mood.ts), [`MoodCheckIn.tsx`](../src/components/MoodCheckIn.tsx)) que adaptan el tono de la app y del asistente | `tests/mood.test.mjs`, [`check-emotion.cjs`](../scripts/evidence/check-emotion.cjs), [EV-39](evidence/pc04/EV-39-emocion-declarada.png) |
+| **Multiusuario** | Implementado y verificado | Grupos con invitación y aprobación, roles, metas compartidas y gestión del grupo ([migraciones](../supabase/migrations/)) | [`check-control.cjs`](../scripts/evidence/check-control.cjs), [EV-36](evidence/pc04/EV-36-gestion-grupo.png) |
+| **Diseño emocional (Norman)** | Implementado y verificado | Visceral: jardín con especies y modo oscuro. Conductual: microinteracciones, respuesta inmediata, «Deshacer». Reflexivo: crecimiento por etapas, celebración y tono adaptado a la emoción | `check-phase4.cjs`, `check-plants.cjs`, `check-fluidity.cjs`, [EV-30](evidence/pc04/EV-30-jardin-especies.png), [EV-38](evidence/pc04/EV-38-fluidez.gif) |
+
+### Control del usuario, especies y fluidez
+
+| Alcance | Estado | Implementación | Evidencia |
+| --- | --- | --- | --- |
+| Especies de planta por meta (árbol, girasol, cactus, bambú, cosmos) | Implementado y verificado | [`plants.ts`](../src/live/plants.ts), [`PlantArt.tsx`](../src/components/PlantArt.tsx) | `tests/garden-plants.test.mjs`, `check-plants.cjs`, EV-30 a EV-32 |
+| Editar, archivar, restaurar y eliminar metas; gestión de grupos; corregir movimientos; cuenta | Implementado y verificado | [`GoalSettings.tsx`](../src/components/GoalSettings.tsx), [`GroupManager.tsx`](../src/components/GroupManager.tsx), [`AccountSettings.tsx`](../src/components/AccountSettings.tsx), [migración](../supabase/migrations/20261125000000_user_control.sql) | `check-control.cjs`, EV-33 a EV-37 |
+| Respuesta inmediata y transiciones | Implementado y verificado | [`viewTransition.ts`](../src/hooks/viewTransition.ts) | `check-fluidity.cjs`, EV-38 |
+| Diseño adaptable sin desbordes (20 anchos × 6 pestañas, texto normal y 200 %) | Implementado y verificado | [`components.css`](../src/components/components.css) | [`check-responsive.cjs`](../scripts/evidence/check-responsive.cjs) |
+
+## Pendientes fuera del código
+
+1. Prueba manual con micrófono, lector de pantalla y vibración en dispositivos reales (Chrome Android, Safari iOS, Firefox).
+2. La clave del proveedor de IA (`GROQ_API_KEY`) vive en los secretos de Supabase; si se revoca, el asistente y la transcripción responden con el código `llm_401` y la app sigue funcionando por escrito.

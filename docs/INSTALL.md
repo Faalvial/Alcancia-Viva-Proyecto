@@ -103,7 +103,7 @@ Los cambios compartidos y las consultas de IA necesitan internet. El uso complet
 
 ## 8. Publicar en Netlify
 
-La aplicación está disponible en [alcancia-viva-jardin.netlify.app](https://alcancia-viva-jardin.netlify.app). `netlify.toml` define el comando de compilación, la carpeta `dist`, las rutas y los encabezados del service worker.
+La aplicación está disponible en [alcancia-viva-pc04.netlify.app](https://alcancia-viva-pc04.netlify.app). `netlify.toml` define el comando de compilación, la carpeta `dist`, las rutas y los encabezados del service worker.
 
 Al publicar con otra dirección, configurar **Site URL** en Supabase Auth para que el correo de confirmación regrese a ella. La configuración actual y los pasos para enlazar GitHub están en [NETLIFY.md](NETLIFY.md). El despliegue actual se actualiza manualmente.
 

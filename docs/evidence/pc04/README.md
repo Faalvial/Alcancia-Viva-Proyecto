@@ -89,3 +89,6 @@ Estado al cerrar la PC04: build sin errores; 70 pruebas unitarias en verde (reco
 | EV-36 | `EV-36-gestion-grupo.png` | Gestión del grupo: roles, quitar, salir y cerrar | `check-control.cjs` |
 | EV-37 | `EV-37-cuenta.png` | Tu cuenta: nombre visible y contraseña | `check-control.cjs` |
 | EV-38 | `EV-38-fluidez.gif` | Transiciones entre vistas y respuesta inmediata al archivar | `check-fluidity.cjs` |
+| EV-39 | `EV-39-emocion-declarada.png` | «¿Cómo te sientes hoy con tu dinero?»: emoción declarada y tono adaptado | `check-emotion.cjs` |
+
+Comprobaciones adicionales sin captura: `check-responsive.cjs` (20 anchos × 6 pestañas con texto normal y al 200 %, más redimensionado en vivo) y las pruebas unitarias `tests/mood.test.mjs` y `tests/llm-provider.test.mjs`.

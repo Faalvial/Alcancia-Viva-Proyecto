@@ -1630,3 +1630,60 @@ details[open]::details-content { block-size: auto; }
 .av-still details::details-content { transition: none; }
 .av-still :is(.av-goal-card, .av-member, .av-archived-item, .ag-plant-option) { transition: none; }
 .av-still .av-goal-card:hover { transform: none; }
+
+/* ===================== Adaptable: acomodos al reducir el ancho ===================== */
+/* Movimientos: monto y acciones (Corregir, Deshacer) bajan de línea en vez de salirse. */
+.av-movement-side { flex-wrap: wrap; min-width: 0; }
+@media (max-width: 479px) {
+  .av-movement-side { justify-content: space-between; row-gap: var(--av-space-2); }
+  .av-movement-actions { flex: 1 1 auto; justify-content: flex-end; }
+}
+
+/* Panel de la maceta: la etiqueta y «Opciones» nunca se parten a media palabra. */
+.ag-detail-top { flex-wrap: wrap; row-gap: var(--av-space-2); }
+.ag-detail-top .ag-type,
+.ag-detail-top .ag-options { white-space: nowrap; }
+.ag-detail-top .ag-eyebrow { min-width: 0; overflow-wrap: anywhere; }
+/* Con texto al 200 % los nombres largos sí pueden pasar a otra línea. */
+.av-large .ag-plant-option span,
+.av-large .ag-detail-top .ag-type,
+.av-large .ag-detail-top .ag-options { white-space: normal; }
+
+/* Selector de planta: las opciones ocupan el ancho disponible y sus nombres no se cortan. */
+.ag-plant-options { grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); }
+.ag-plant-option span { white-space: nowrap; }
+@media (max-width: 359px) {
+  .ag-plant-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Tu cuenta: el correo (una sola «palabra» larga) se parte en vez de ensanchar la tarjeta. */
+.av-account { min-width: 0; }
+.av-account strong, .av-account p { overflow-wrap: anywhere; }
+
+/* ===================== Personalización emocional: «¿Cómo te sientes hoy?» ===================== */
+.av-mood { display: grid; gap: var(--av-space-3); margin-top: var(--av-space-4); }
+.av-mood h2 { margin: 0; font-size: var(--av-text-h3); }
+.av-mood-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr)); gap: var(--av-space-2); }
+.av-mood-option strong, .av-mood-option small { overflow-wrap: anywhere; }
+.av-app button.av-mood-option {
+  display: flex; align-items: center; gap: var(--av-space-2);
+  min-height: var(--av-touch-target); padding: var(--av-space-2) var(--av-space-3);
+  border: 2px solid var(--av-line); border-radius: var(--av-radius-sm);
+  background: var(--av-card); color: var(--av-ink); text-align: left;
+  transition: border-color var(--av-dur-fast) var(--av-ease-out), background var(--av-dur-fast) var(--av-ease-out), transform var(--av-dur-fast) var(--av-ease-out);
+}
+.av-mood-option span { display: grid; min-width: 0; }
+.av-mood-option small { color: var(--av-ink-soft); font-size: var(--av-text-sm); font-weight: 400; }
+.av-mood-option svg { flex: none; }
+.av-mood-motivado svg { color: var(--c-ingreso); }
+.av-mood-tranquilo svg { color: var(--c-ahorro); }
+.av-mood-preocupado svg, .av-mood-abrumado svg { color: var(--av-ink-soft); }
+.av-app button.av-mood-option[aria-pressed="true"] { border-color: var(--av-accent); background: var(--c-ahorro-soft); }
+@media (hover: hover) { .av-app button.av-mood-option:hover { border-color: var(--av-accent); } }
+.av-mood-message { margin: 0; padding: var(--av-space-3); border-radius: var(--av-radius-sm); background: var(--c-ahorro-soft); }
+.av-mood-calm .av-mood-message { background: var(--c-ingreso-soft); }
+.av-mood .av-note { margin: 0; }
+.av-contrast .av-mood-message { background: transparent; border: 2px solid currentColor; }
+.av-contrast .av-app button.av-mood-option[aria-pressed="true"], .av-contrast button.av-mood-option[aria-pressed="true"] { outline: 3px solid currentColor; }
+@media (prefers-reduced-motion: reduce) { .av-app button.av-mood-option { transition: none; } }
+.av-still button.av-mood-option { transition: none; }

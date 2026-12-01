@@ -84,3 +84,18 @@ export const safeStorage = {
   remove(key: string) { try { window.localStorage.removeItem(key); } catch { /* sin almacenamiento */ } },
   json<T>(key: string, fallback: T): T { try { const raw = window.localStorage.getItem(key); return raw ? JSON.parse(raw) as T : fallback; } catch { return fallback; } },
 };
+
+/**
+ * La IA a veces responde con Markdown (**negrita**, # títulos, `código`). Se muestra y se
+ * lee en voz alta como texto llano, sin asteriscos ni almohadillas.
+ */
+export function plainAnswer(text: string): string {
+  return String(text || '')
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/__(.+?)__/g, '$1')
+    .replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|[.,;:!?)]|$)/g, '$1$2')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[*-]\s+/gm, '• ')
+    .trim();
+}
