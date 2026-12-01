@@ -10,6 +10,9 @@ import { ArchivedGoals, GoalSettings } from '../components/GoalSettings';
 import { GroupManager } from '../components/GroupManager';
 import { AccountSettings } from '../components/AccountSettings';
 import { withTransition } from '../hooks/viewTransition';
+import { MoodCheckIn } from '../components/MoodCheckIn';
+import { currentMood, inferMood, moodForAssistant, moodHistory, moodTone, recordMood, weekSignals } from './mood';
+import type { MoodId } from './mood';
 import type { PlantKind } from './plants';
 import { amountProblem, amountTooLarge, friendlyError, MAX_AMOUNT, plainAnswer, safeStorage } from './errors';
 import type { Snapshot, Profile, Preferences, Movement, Member, Request, Goal, Group } from './client';
@@ -182,6 +185,9 @@ function Workspace({session}:{session:Session}) {
   const currentExpenses=weekExpenses(mine);
   const spent=currentExpenses.reduce((s,m)=>s+m.amount,0);
   const garden=gardenSummary(selectedGoals);
+  // Personalización emocional: lo declarado hoy o, si no, lo inferido de la semana.
+  const moods=moodHistory(profile?.preferences);
+  const moodState=currentMood(moods,today,inferMood(weekSignals(mine,prefs.weeklyBudget,today)));
   const groupAdmin=Boolean(selectedGroup&&data.roles[groupId]==='admin');
   function openComposer(goal?:Goal,draft:VoiceDraft|null=null){setComposerGoalId(goal?.id||'');setComposerDraft(draft);setComposer(true);}
   const reducedMotion=prefs.reducedMotion||systemReduced;
@@ -365,6 +371,10 @@ function Workspace({session}:{session:Session}) {
   async function savePassword(password:string){
     return attempt(async()=>{const {error}=await requireDatabase().auth.updateUser({password});if(error)throw error;setMessage('Contraseña actualizada.');});
   }
+  function chooseMood(mood:MoodId){
+    if(!profile)return;
+    void act(async()=>{await updateProfile({...profile,preferences:{...prefs,moods:recordMood(moods,today,mood)} as Profile['preferences']});});
+  }
   async function finishProfile(e:React.FormEvent){
     e.preventDefault();if(!consent)return;
     await act(async()=>{
@@ -407,7 +417,7 @@ function Workspace({session}:{session:Session}) {
     const question=text.trim();if(!question)return;
     setAssistantQuestion(question);
     await act(async()=>{
-      const {data:reply,error}=await requireDatabase().functions.invoke('financial-assistant',{body:{action:'advice',question}});
+      const {data:reply,error}=await requireDatabase().functions.invoke('financial-assistant',{body:{action:'advice',question,mood:moodForAssistant(moodState)}});
       if(error)throw new Error('El asistente aún no está disponible. Tus registros no se han modificado.');
       if(reply.error)throw new Error(reply.error);
       setChat(previous=>[...previous,{question,answer:plainAnswer(reply.answer)}]);setAssistantQuestion('');
@@ -438,7 +448,8 @@ function Workspace({session}:{session:Session}) {
       {pending>0&&<p role="status">{pending} movimiento(s) pendiente(s). <button className="av-link" disabled={!online||busy} onClick={()=>act(flushQueue)}>Reintentar sincronización</button></p>}
       <div className="av-tab-panel" key={tab}>
       {tab==='garden'&&<>
-        <Garden goals={selectedGoals} groups={data.groups} selectedId={selectedGoalId} today={today} prefs={prefs} onSelect={id=>animate(()=>setSelectedGoalId(id))} onContribute={openComposer} onCreate={()=>setTab('goals')} watering={watering} celebration={celebration} plantKinds={plantKinds} onPlantChange={(goalId,kind)=>void choosePlant(goalId,kind)} canManage={canManageGoal} onOptions={goal=>setGoalSettingsId(goal.id)}/>
+        <Garden goals={selectedGoals} groups={data.groups} selectedId={selectedGoalId} today={today} prefs={moodTone(moodState).calm?{...prefs,simple:true}:prefs} onSelect={id=>animate(()=>setSelectedGoalId(id))} onContribute={openComposer} onCreate={()=>setTab('goals')} watering={watering} celebration={celebration} plantKinds={plantKinds} onPlantChange={(goalId,kind)=>void choosePlant(goalId,kind)} canManage={canManageGoal} onOptions={goal=>setGoalSettingsId(goal.id)}/>
+        <MoodCheckIn state={moodState} history={moods} busy={busy} onChoose={chooseMood}/>
         <div className="av-stats"><section className="av-card"><h2>Avance conjunto de tus metas</h2><strong>{soles(savedShown)}</strong><p>{selectedGoals.length} meta(s){isOverview?' personales y compartidas':selectedGroup?` de ${selectedGroup.name}`:' personales'}. Cada planta crece según su propio avance.</p></section>
           <section className="av-card av-budget-card"><h2>Tu presupuesto semanal</h2><p>Solo tus gastos de esta semana, de lunes a hoy.</p><BudgetGauge spent={spent} budget={prefs.weeklyBudget} movements={mine} today={today}/>
             <p>{spent>prefs.weeklyBudget?'Superaste el presupuesto que elegiste. Puedes revisar tus categorías y ajustar el próximo paso.':'Puedes revisar tus movimientos cuando lo necesites.'}</p></section></div>
