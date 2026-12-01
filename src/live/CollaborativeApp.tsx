@@ -339,6 +339,7 @@ function Workspace({session}:{session:Session}) {
   }
   /** Retira el grupo del estado local antes de llamar al servidor, para no pedir datos de un grupo al que ya no se pertenece. */
   function dropGroup(id:string,archiveGoals:boolean){
+    reloadCounter.current++; // Descarta recargas que empezaron antes y todavía traerían el grupo.
     setGroupId(ALL_SPACES);
     setPeopleByGroup(all=>{const next={...all};delete next[id];return next;});
     setData(s=>({...s,groups:s.groups.filter(g=>g.id!==id),goals:archiveGoals?s.goals.map(g=>g.group_id===id?{...g,archived:true}:g):s.goals.filter(g=>g.group_id!==id)}));

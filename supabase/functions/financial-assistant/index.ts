@@ -1,5 +1,5 @@
 import { MONEY_RULES, adviceInSoles, hasUnsupportedCurrency } from './currency-policy.ts';
-import { providerFromEnv } from './llm.ts';
+import { ProviderError, providerFromEnv } from './llm.ts';
 
 // Las claves del LLM se configuran como secretos del servidor, nunca en VITE_*.
 // El proveedor se elige con LLM_PROVIDER (Groq por defecto); ver llm.ts.
@@ -60,7 +60,12 @@ Deno.serve(async (request:Request) => {
     let answer:string;
     try{
       answer=await llm.chat([{role:'system',content:`${system}${moodNote} ${MONEY_RULES}`},{role:'user',content:JSON.stringify({consulta:question,contexto:context})}],{json:body.action==='interpret',temperature:0.1,maxTokens:1200,timeoutMs:20000});
-    }catch{return reply({error:'El asistente de IA no pudo responder ahora. Conserva tu texto y vuelve a intentar.'},502);}
+    }catch(error){
+      // Solo el código del proveedor (p. ej. 429 por límite de uso): sirve para diagnosticar sin exponer datos.
+      const code=error instanceof ProviderError?`llm_${error.status}`:`llm_${(error as Error)?.name||'error'}`;
+      console.error('financial-assistant',code,String(error));
+      return reply({error:'El asistente de IA no pudo responder ahora. Conserva tu texto y vuelve a intentar.',code},502);
+    }
     if(body.action==='interpret'){
       const parsed=JSON.parse(answer);
       return reply({interpretation:{type:['expense','income','savings'].includes(parsed.type)?parsed.type:null,
