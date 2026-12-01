@@ -21,7 +21,7 @@ export function MoodCheckIn({ state, history, busy, onChoose }: {
     <div className="av-mood-options" role="group" aria-label="Elige cómo te sientes hoy">
       {MOODS.map(({ id, label, hint }) => {
         const Icon = ICONS[id];
-        return <button key={id} type="button" className={`av-mood-option av-mood-${id}`} aria-pressed={declared === id} disabled={busy} onClick={() => onChoose(id)}>
+        return <button key={id} type="button" className={`av-secondary av-mood-option av-mood-${id}`} aria-pressed={declared === id} disabled={busy} onClick={() => onChoose(id)}>
           <Icon size={24} aria-hidden="true" /><span><strong>{label}</strong><small>{hint}</small></span>
         </button>;
       })}

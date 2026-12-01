@@ -1663,7 +1663,8 @@ details[open]::details-content { block-size: auto; }
 /* ===================== Personalización emocional: «¿Cómo te sientes hoy?» ===================== */
 .av-mood { display: grid; gap: var(--av-space-3); margin-top: var(--av-space-4); }
 .av-mood h2 { margin: 0; font-size: var(--av-text-h3); }
-.av-mood-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--av-space-2); }
+.av-mood-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr)); gap: var(--av-space-2); }
+.av-mood-option strong, .av-mood-option small { overflow-wrap: anywhere; }
 .av-app button.av-mood-option {
   display: flex; align-items: center; gap: var(--av-space-2);
   min-height: var(--av-touch-target); padding: var(--av-space-2) var(--av-space-3);

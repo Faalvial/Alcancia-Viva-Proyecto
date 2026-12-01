@@ -10,7 +10,7 @@ La configuración de retorno del correo de confirmación fue guardada por el usu
 
 ## Recuperación de contraseña
 
-En el acceso, «¿Olvidaste tu contraseña?» solicita un enlace mediante `auth.resetPasswordForEmail`. Sin `redirectTo`, Supabase utiliza el Site URL configurado: `https://alcancia-viva-jardin.netlify.app`. Esto también evita enviar enlaces hacia localhost o un dominio de revisión. Para otra instalación se debe actualizar ese ajuste en Supabase.
+En el acceso, «¿Olvidaste tu contraseña?» solicita un enlace mediante `auth.resetPasswordForEmail`. El enlace vuelve al mismo sitio desde el que se pidió (`redirectTo` = origen actual), que debe estar en la lista de URL permitidas de Supabase (*Authentication → URL Configuration*). Site URL: `https://alcancia-viva-pc04.netlify.app`. Para otra instalación se debe agregar su dominio a esa lista.
 
 El evento `PASSWORD_RECOVERY` abre el formulario de nueva contraseña antes del jardín. Se confirma la contraseña (mínimo 8 caracteres) y se valida la sesión con `auth.getUser` antes de llamar a `auth.updateUser`. La recuperación se conserva al recargar en la misma pestaña mediante un marcador de usuario sin tokens ni contraseñas. Un enlace vencido permite solicitar otro; la respuesta de solicitud no revela si existe una cuenta. No se cambian tablas, RLS ni permisos.
 
