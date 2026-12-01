@@ -1687,3 +1687,11 @@ details[open]::details-content { block-size: auto; }
 .av-contrast .av-app button.av-mood-option[aria-pressed="true"], .av-contrast button.av-mood-option[aria-pressed="true"] { outline: 3px solid currentColor; }
 @media (prefers-reduced-motion: reduce) { .av-app button.av-mood-option { transition: none; } }
 .av-still button.av-mood-option { transition: none; }
+
+/* Insignia «Powered by Netlify» (la inserta Netlify en el plan gratuito; no se oculta).
+   Se reubica abajo a la izquierda para que no tape la barra de navegación inferior ni los
+   botones flotantes de registro y voz, que están a la derecha. */
+#nl-badge-frame { left: 0 !important; right: auto !important; }
+@media (max-width: 767px) {
+  #nl-badge-frame { bottom: calc(var(--av-tabbar-height) + env(safe-area-inset-bottom, 0px)) !important; }
+}
