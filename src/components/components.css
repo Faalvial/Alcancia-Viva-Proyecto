@@ -1630,3 +1630,32 @@ details[open]::details-content { block-size: auto; }
 .av-still details::details-content { transition: none; }
 .av-still :is(.av-goal-card, .av-member, .av-archived-item, .ag-plant-option) { transition: none; }
 .av-still .av-goal-card:hover { transform: none; }
+
+/* ===================== Adaptable: acomodos al reducir el ancho ===================== */
+/* Movimientos: monto y acciones (Corregir, Deshacer) bajan de línea en vez de salirse. */
+.av-movement-side { flex-wrap: wrap; min-width: 0; }
+@media (max-width: 479px) {
+  .av-movement-side { justify-content: space-between; row-gap: var(--av-space-2); }
+  .av-movement-actions { flex: 1 1 auto; justify-content: flex-end; }
+}
+
+/* Panel de la maceta: la etiqueta y «Opciones» nunca se parten a media palabra. */
+.ag-detail-top { flex-wrap: wrap; row-gap: var(--av-space-2); }
+.ag-detail-top .ag-type,
+.ag-detail-top .ag-options { white-space: nowrap; }
+.ag-detail-top .ag-eyebrow { min-width: 0; overflow-wrap: anywhere; }
+/* Con texto al 200 % los nombres largos sí pueden pasar a otra línea. */
+.av-large .ag-plant-option span,
+.av-large .ag-detail-top .ag-type,
+.av-large .ag-detail-top .ag-options { white-space: normal; }
+
+/* Selector de planta: las opciones ocupan el ancho disponible y sus nombres no se cortan. */
+.ag-plant-options { grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); }
+.ag-plant-option span { white-space: nowrap; }
+@media (max-width: 359px) {
+  .ag-plant-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Tu cuenta: el correo (una sola «palabra» larga) se parte en vez de ensanchar la tarjeta. */
+.av-account { min-width: 0; }
+.av-account strong, .av-account p { overflow-wrap: anywhere; }
