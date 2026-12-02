@@ -24,6 +24,7 @@ export interface LlmProvider {
 
 type Env = (name: string) => string | undefined;
 
+/** catalogo de proveedores */
 const PRESETS: Record<string, { baseUrl: string; model: string; transcribeModel?: string; keyVar: string }> = {
   groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-20b', transcribeModel: 'whisper-large-v3-turbo', keyVar: 'GROQ_API_KEY' },
   openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', transcribeModel: 'whisper-1', keyVar: 'LLM_API_KEY' },
