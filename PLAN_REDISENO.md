@@ -174,4 +174,4 @@ Commit: "Fase 5: auditoría axe, Lighthouse, evidencia y trazabilidad PC04". Pus
 | 2 | 2.5 h | Identidad visual completa, historial, toasts, oscuro |
 | 3 | 2.5 h | Voz conversacional |
 | 4 | 1 h | Celebración, transiciones, deshacer |
-| 5 | 1 h | Auditoría y evidencia |
+| 5 | 1 h | Auditoría y evidencia. |
