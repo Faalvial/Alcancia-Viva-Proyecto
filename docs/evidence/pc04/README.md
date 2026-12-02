@@ -13,7 +13,7 @@ Evidencia reproducible del rediseño por fases ([plan](../../../PLAN_REDISENO.md
 | EV-21 | [Historial con filtros](EV-21-historial-con-filtros.png) | Línea de tiempo por día con el chip «Gastos» y la búsqueda «almuerzo». |
 | EV-22 | [Celebración al 100 %](EV-22-celebracion-100.png) | Planta florecida, pétalos y aviso «¡Viaje a Cusco floreció!» con «Deshacer» de 10 s. |
 | EV-23 | [Modo oscuro](EV-23-modo-oscuro.png) | Tema «jardín de noche» a 1440 px. |
-| EV-24 | [Tablet 768](EV-24-tablet-768.png) | Rail de 72 px y entrada «Hablar» en el header. |
+| EV-24 | [Tablet 768 px](EV-24-tablet-768.png) | Rail de 72 px y entrada «Hablar» en el header. |
 
 Se generan con `node scripts/evidence/capture-final.cjs docs/evidence/pc04`.
 
