@@ -9,23 +9,15 @@
 
 Este repositorio es una copia de https://github.com/ingac98/Alcancia-Viva.git hecha con el importador de GitHub. El trabajo se hace en **Claude Code en la nube** (claude.ai/code) sobre https://github.com/Faalvial/Alcancia-Viva-Proyecto.git.
 
-Ya están en la raíz: `PLAN_REDISENO.md` (este archivo), `CLAUDE.md` (reglas permanentes) y `.claude/settings.json` (sin atribución a Claude en commits ni PR).
+Ya está en la raíz `PLAN_REDISENO.md` (este archivo).
 
 **Primera tarea de la sesión, antes de la FASE 0:**
 1. Crea la rama `rediseno-pc04` desde `main`.
-2. Instala las skills dentro del proyecto (`.claude/skills/`) y haz commit:
-   ```bash
-   npx -y skills add anthropics/skills --skill frontend-design --agent claude-code
-   npx -y skills add anthropics/skills --skill webapp-testing --agent claude-code
-   npx -y skills add vercel-labs/agent-skills --skill web-design-guidelines --agent claude-code
-   npx -y skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --agent claude-code
-   ```
-   Si alguna no se instala por red, sigue sin ella y dilo; no bloquea el plan.
-3. `npm ci`, `npm run build` y las cinco suites de pruebas para tener la línea base.
+2. `npm ci`, `npm run build` y las cinco suites de pruebas para tener la línea base.
 
 **Mensaje para iniciar la sesión:**
 ```
-Lee PLAN_REDISENO.md y CLAUDE.md. Haz la "Primera tarea de la sesión" de la sección 0 y luego ejecuta la FASE 0.
+Lee PLAN_REDISENO.md. Haz la "Primera tarea de la sesión" de la sección 0 y luego ejecuta la FASE 0.
 Commits y PR sin ninguna atribución a Claude. Push a la rama rediseno-pc04 al terminar.
 ```
 Después: "Ejecuta la FASE 1", "Ejecuta la FASE 2"… hasta la 5.
@@ -168,7 +160,7 @@ Commit: "Fase 5: auditoría axe, Lighthouse, evidencia y trazabilidad PC04". Pus
 
 ## Prompts de respaldo (si algo se desvía)
 
-- **Se rompió una prueba:** `Las pruebas fallan. No cambies los tests: lee el error, identifica qué contrato rompiste y corrige el código manteniendo la regla de CLAUDE.md.`
+- **Se rompió una prueba:** `Las pruebas fallan. No cambies los tests: lee el error, identifica qué contrato rompiste y corrige el código manteniendo las reglas del proyecto.`
 - **El diseño se ve genérico:** `Esto se ve como plantilla. Usa el skill frontend-design: elige una dirección concreta (editorial-botánica: serif con carácter, mucho aire, verdes profundos y terracota), aplícala y muéstrame capturas antes/después.`
 - **Scroll horizontal en móvil:** `Hay scroll horizontal a 320 px en <pestaña>. Encuentra el elemento con overflow (usa outline:1px solid red en * temporalmente o getBoundingClientRect) y corrígelo con min-width:0 / overflow-wrap:anywhere, no con overflow:hidden en el body.`
 - **La voz no responde en el navegador de prueba:** `Documenta el navegador y versión, confirma si existe window.SpeechRecognition, y asegúrate de que el fallback de texto aparece. No bloquees la fase por esto.`
